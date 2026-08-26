@@ -1,0 +1,8 @@
+pandas
+typeguard
+sqlglot>=26.3
+tqdm
+openai
+sentence-transformers
+scikit-learn
+python-dotenv

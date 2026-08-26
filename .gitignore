@@ -1,0 +1,16 @@
+*.pyc
+__pycache__/
+.env
+.vscode
+Databases
+Bird/dev/dev_databases/*/*.sqlite
+Bird/knowledge_process/*
+!Bird/knowledge_process/knowledge_base.json
+!Bird/knowledge_process/LLMRespKnowledge_backup.json
+!Bird/knowledge_process/phrase_embeddings.npy
+!Bird/knowledge_process/sentence_embeddings.npy
+!Bird/knowledge_process/knowledge_dict.json
+Bird/retrieval_process/*
+Databases/*/debug/
+others/
+RetrieveModel/all-mpnet-base-v2

@@ -1,0 +1,3312 @@
+{
+    "sql_statements": [
+        {
+            "sql": "SELECT COUNT(GasStationID) FROM gasstations WHERE Country = 'CZE' AND Segment = 'Premium';",
+            "filename": "query_1470.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of gas stations located in the Czech Republic that belong to the Premium segment.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "count gas stations",
+                    "alias": [
+                        "gas station count",
+                        "number of gas stations"
+                    ],
+                    "description": "count_gas_stations = Count(GasStationID).",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(GasStationID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "country CZE",
+                    "alias": [
+                        "Czech Republic",
+                        "location CZE"
+                    ],
+                    "description": "\"Country = 'CZE'\" refers to filtering gas stations located in the Czech Republic.",
+                    "type": "condition",
+                    "sql_substring": "Country = 'CZE'"
+                },
+                {
+                    "idx": 2,
+                    "name": "segment premium",
+                    "alias": [
+                        "premium segment",
+                        "Premium chain segment"
+                    ],
+                    "description": "\"Segment = 'Premium'\" refers to filtering gas stations that belong to the Premium segment.",
+                    "type": "condition",
+                    "sql_substring": "Segment = 'Premium'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(Currency = 'EUR', 1, 0)) AS REAL) / SUM(IIF(Currency = 'CZK', 1, 0)) AS ratio FROM customers;",
+            "filename": "query_1471.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the ratio of customers using EUR currency to those using CZK currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "currency ratio",
+                    "alias": [
+                        "EUR to CZK ratio",
+                        "ratio of EUR users to CZK users"
+                    ],
+                    "description": "currency ratio = Divide(Count(Currency where Currency = 'EUR'), Count(Currency where Currency = 'CZK'))",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(Currency = 'EUR', 1, 0)) AS REAL) / SUM(IIF(Currency = 'CZK', 1, 0)) AS ratio"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'LAM' AND SUBSTRING(T2.Date, 1, 4) = '2012' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) ASC LIMIT 1;",
+            "filename": "query_1472.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID from the LAM segment who had the lowest total consumption in the year 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "LAM segment",
+                    "alias": [
+                        "client segment LAM",
+                        "customer segment LAM"
+                    ],
+                    "description": "\"T1.Segment = 'LAM'\" refers to filtering customers whose segment is 'LAM'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'LAM'"
+                },
+                {
+                    "idx": 2,
+                    "name": "year 2012",
+                    "alias": [
+                        "date 2012",
+                        "year condition"
+                    ],
+                    "description": "\"SUBSTRING(T2.Date, 1, 4) = '2012'\" refers to filtering records where the year part of the Date is 2012.",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4) = '2012'"
+                },
+                {
+                    "idx": 3,
+                    "name": "per customer",
+                    "alias": [
+                        "by customer",
+                        "group by customer"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers and yearmonth join",
+                        "customer to monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to link customer segments with monthly consumption data.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "ascending order by consumption",
+                    "alias": [
+                        "lowest consumption first",
+                        "order by sum ascending"
+                    ],
+                    "description": "Consider records ordered by total consumption in ascending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) ASC"
+                },
+                {
+                    "idx": 6,
+                    "name": "limit to one",
+                    "alias": [
+                        "top 1 result",
+                        "only one record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT AVG(T2.Consumption) / 12 FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE SUBSTRING(T2.Date, 1, 4) = '2013' AND T1.Segment = 'SME';",
+            "filename": "query_1473.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the average monthly consumption per customer for SME segment customers in the year 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "average monthly consumption",
+                    "alias": [
+                        "monthly average consumption",
+                        "avg consumption per month"
+                    ],
+                    "description": "average monthly consumption = Divide(AVG(T2.Consumption), 12)",
+                    "type": "calculation",
+                    "sql_substring": "AVG(T2.Consumption) / 12"
+                },
+                {
+                    "idx": 1,
+                    "name": "year filter",
+                    "alias": [
+                        "date range",
+                        "time period"
+                    ],
+                    "description": "\"2013\" refers to SUBSTRING(T2.Date, 1, 4) = '2013'",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4) = '2013'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer segment",
+                    "alias": [
+                        "client segment",
+                        "segment type"
+                    ],
+                    "description": "\"SME\" refers to T1.Segment = 'SME'",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'SME'"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customer and monthly data join",
+                        "link customer to consumption"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'CZK' AND T2.Date BETWEEN 201101 AND 201112 GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1474.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID of the customer who has the highest total consumption in Czech koruna (CZK) during the year 2011.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "currency filter",
+                    "alias": [
+                        "CZK currency",
+                        "currency condition"
+                    ],
+                    "description": "\"T1.Currency = 'CZK'\" refers to filtering customers whose currency is Czech koruna (CZK).",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'CZK'"
+                },
+                {
+                    "idx": 2,
+                    "name": "date range",
+                    "alias": [
+                        "time period",
+                        "year 2011"
+                    ],
+                    "description": "\"T2.Date BETWEEN 201101 AND 201112\" refers to restricting data to dates from January 2011 to December 2011.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date BETWEEN 201101 AND 201112"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer grouping",
+                    "alias": [
+                        "group by customer",
+                        "per customer"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers and yearmonth join",
+                        "customer-month link"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "sort order",
+                    "alias": [
+                        "descending order",
+                        "order by consumption"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 6,
+                    "name": "top result",
+                    "alias": [
+                        "limit one",
+                        "single result"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(*) FROM (SELECT T2.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'KAM' AND SUBSTRING(T2.Date, 1, 4) = '2012' GROUP BY T2.CustomerID HAVING SUM(T2.Consumption) < 30000) AS t1;",
+            "filename": "query_1475.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of key account management (KAM) customers whose total annual consumption in 2012 was less than 30,000.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "count",
+                    "alias": [
+                        "number of",
+                        "total count"
+                    ],
+                    "description": "Calculation: count = Count(*) to get the total number of KAM customers meeting the consumption condition.",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(*)"
+                },
+                {
+                    "idx": 1,
+                    "name": "customer segment",
+                    "alias": [
+                        "segment",
+                        "client segment"
+                    ],
+                    "description": "\"T1.Segment = 'KAM'\" refers to filtering only customers in the Key Account Management segment.",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'KAM'"
+                },
+                {
+                    "idx": 2,
+                    "name": "year filter",
+                    "alias": [
+                        "date filter",
+                        "year 2012"
+                    ],
+                    "description": "\"SUBSTRING(T2.Date, 1, 4) = '2012'\" refers to selecting records where the year part of the Date is 2012.",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4) = '2012'"
+                },
+                {
+                    "idx": 3,
+                    "name": "consumption threshold",
+                    "alias": [
+                        "total consumption",
+                        "annual consumption"
+                    ],
+                    "description": "\"SUM(T2.Consumption) < 30000\" refers to filtering customer groups whose total consumption is below 30,000.",
+                    "type": "condition",
+                    "sql_substring": "SUM(T2.Consumption) < 30000"
+                },
+                {
+                    "idx": 4,
+                    "name": "group by customer",
+                    "alias": [
+                        "per customer",
+                        "customer level"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customers yearmonth join",
+                        "customer data link"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain consumption data for each customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(IIF(T1.Currency = 'CZK', T2.Consumption, 0)) - SUM(IIF(T1.Currency = 'EUR', T2.Consumption, 0)) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE SUBSTRING(T2.Date, 1, 4) = '2012';",
+            "filename": "query_1476.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the difference between total consumption in Czech koruna and total consumption in euros for customers in the year 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "consumption difference by currency",
+                    "alias": [
+                        "CZK minus EUR consumption",
+                        "currency-based consumption difference"
+                    ],
+                    "description": "consumption difference = Sum(Consumption where Currency = 'CZK') - Sum(Consumption where Currency = 'EUR')",
+                    "type": "calculation",
+                    "sql_substring": "SUM(IIF(T1.Currency = 'CZK', T2.Consumption, 0)) - SUM(IIF(T1.Currency = 'EUR', T2.Consumption, 0))"
+                },
+                {
+                    "idx": 1,
+                    "name": "year filter 2012",
+                    "alias": [
+                        "year condition 2012",
+                        "date in 2012"
+                    ],
+                    "description": "\"2012\" refers to SUBSTRING(T2.Date, 1, 4) = '2012'",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4) = '2012'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customers joined with yearmonth",
+                        "link customers to monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain consumption records per customer",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUBSTRING(T2.Date, 1, 4) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'EUR' GROUP BY SUBSTRING(T2.Date, 1, 4) ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1477.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the year with the highest total consumption for customers who use EUR as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "year extraction",
+                    "alias": [
+                        "extract year",
+                        "year from date"
+                    ],
+                    "description": "year = SUBSTRING(Date, 1, 4) to extract the year part from the Date string in format 'YYYY-MM'.",
+                    "type": "calculation",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4)"
+                },
+                {
+                    "idx": 1,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(Consumption) to calculate the aggregated consumption value.",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 2,
+                    "name": "EUR currency filter",
+                    "alias": [
+                        "currency EUR",
+                        "EUR customers"
+                    ],
+                    "description": "\"T1.Currency = 'EUR'\" refers to filtering only customers whose currency is Euro.",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'EUR'"
+                },
+                {
+                    "idx": 3,
+                    "name": "group by year",
+                    "alias": [
+                        "group year",
+                        "year granularity"
+                    ],
+                    "description": "Should consider year (extracted from Date) when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY SUBSTRING(T2.Date, 1, 4)"
+                },
+                {
+                    "idx": 4,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "join customers yearmonth",
+                        "customer and consumption link"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to connect customer details with monthly consumption data.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "descending order by consumption",
+                    "alias": [
+                        "order by sum desc",
+                        "highest consumption first"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 6,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top result only",
+                        "single record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.Segment FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID GROUP BY T1.Segment ORDER BY SUM(T2.Consumption) ASC LIMIT 1;",
+            "filename": "query_1478.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer segment with the lowest total consumption by summing up the consumption of all customers in each segment and returning the segment that has the minimum aggregated consumption.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "aggregated consumption"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "customer segment",
+                    "alias": [
+                        "client segment",
+                        "segment"
+                    ],
+                    "description": "Should consider T1.Segment when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.Segment"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customers yearmonth join",
+                        "link customers to consumption"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain consumption data per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "ascending order by consumption",
+                    "alias": [
+                        "sort by consumption ascending",
+                        "lowest consumption first"
+                    ],
+                    "description": "Consider records ordered by total consumption in ascending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) ASC"
+                },
+                {
+                    "idx": 4,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top 1 result",
+                        "only one record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUBSTRING(T2.Date, 1, 4) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'CZK' GROUP BY SUBSTRING(T2.Date, 1, 4) ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1479.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the year with the highest total consumption for customers who use Czech koruna (CZK) as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "year extraction",
+                    "alias": [
+                        "extract year",
+                        "substring year"
+                    ],
+                    "description": "year = SUBSTRING(T2.Date, 1, 4).",
+                    "type": "calculation",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4)"
+                },
+                {
+                    "idx": 1,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 2,
+                    "name": "CZK currency filter",
+                    "alias": [
+                        "currency CZK",
+                        "Czech koruna"
+                    ],
+                    "description": "\"CZK currency\" refers to T1.Currency = 'CZK'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'CZK'"
+                },
+                {
+                    "idx": 3,
+                    "name": "group by year",
+                    "alias": [
+                        "group year",
+                        "year grouping"
+                    ],
+                    "description": "Should consider year when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY SUBSTRING(T2.Date, 1, 4)"
+                },
+                {
+                    "idx": 4,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "join customer consumption"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to link customer details with monthly consumption data.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "descending order by consumption",
+                    "alias": [
+                        "order by sum descending",
+                        "sort by highest consumption"
+                    ],
+                    "description": "Consider records in descending order of total consumption.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 6,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top result",
+                        "only one row"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUBSTRING(T2.Date, 5, 2) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE SUBSTRING(T2.Date, 1, 4) = '2013' AND T1.Segment = 'SME' GROUP BY SUBSTRING(T2.Date, 5, 2) ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1480.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the month with the highest total consumption in 2013 for customers in the SME segment.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "month from date",
+                    "alias": [
+                        "extract month",
+                        "month substring"
+                    ],
+                    "description": "month from date = SUBSTRING(Date, 5, 2) to extract the two-digit month from a date string in YYYYMM format.",
+                    "type": "calculation",
+                    "sql_substring": "SUBSTRING(T2.Date, 5, 2)"
+                },
+                {
+                    "idx": 1,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption) to calculate the aggregated monthly consumption across SME customers.",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 2,
+                    "name": "year filter",
+                    "alias": [
+                        "filter by year",
+                        "date year condition"
+                    ],
+                    "description": "\"in 2013\" refers to SUBSTRING(T2.Date, 1, 4) = '2013' to restrict data to the year 2013.",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(T2.Date, 1, 4) = '2013'"
+                },
+                {
+                    "idx": 3,
+                    "name": "SME customer",
+                    "alias": [
+                        "segment SME",
+                        "customer segment filter"
+                    ],
+                    "description": "\"SME segment\" refers to T1.Segment = 'SME' to include only business customers classified as SME.",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'SME'"
+                },
+                {
+                    "idx": 4,
+                    "name": "group by month",
+                    "alias": [
+                        "monthly grouping",
+                        "aggregate by month"
+                    ],
+                    "description": "Should consider month from date when aggregating total consumption to compute monthly totals.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY SUBSTRING(T2.Date, 5, 2)"
+                },
+                {
+                    "idx": 5,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "join customer and consumption"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to link customer segments with their monthly consumption data.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 6,
+                    "name": "order by total consumption",
+                    "alias": [
+                        "sort by consumption",
+                        "descending consumption order"
+                    ],
+                    "description": "Consider records in descending order of total consumption to prioritize months with highest usage.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 7,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top 1 result",
+                        "single record output"
+                    ],
+                    "description": "Consider only 1 distinct record to return the single month with maximum total consumption.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(T1.Segment = 'SME', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'LAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID), CAST(SUM(IIF(T1.Segment = 'LAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'KAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID), CAST(SUM(IIF(T1.Segment = 'KAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'SME', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'CZK' AND T2.Consumption = (SELECT MIN(Consumption) FROM yearmonth) AND T2.Date BETWEEN 201301 AND 201312;",
+            "filename": "query_1481.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the difference in average consumption between SME and LAM customer segments, between LAM and KAM segments, and between KAM and SME segments for customers using CZK currency, during the year 2013, and only considering the month with the minimum consumption across all records.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "SME minus LAM average consumption",
+                    "alias": [
+                        "difference SME LAM consumption",
+                        "SME LAM consumption gap"
+                    ],
+                    "description": "SME minus LAM average consumption = Divide(Sum(Consumption where Segment = 'SME'), Count(CustomerID)) - Divide(Sum(Consumption where Segment = 'LAM'), Count(CustomerID)).",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T1.Segment = 'SME', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'LAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "LAM minus KAM average consumption",
+                    "alias": [
+                        "difference LAM KAM consumption",
+                        "LAM KAM consumption gap"
+                    ],
+                    "description": "LAM minus KAM average consumption = Divide(Sum(Consumption where Segment = 'LAM'), Count(CustomerID)) - Divide(Sum(Consumption where Segment = 'KAM'), Count(CustomerID)).",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T1.Segment = 'LAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'KAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID)"
+                },
+                {
+                    "idx": 2,
+                    "name": "KAM minus SME average consumption",
+                    "alias": [
+                        "difference KAM SME consumption",
+                        "KAM SME consumption gap"
+                    ],
+                    "description": "KAM minus SME average consumption = Divide(Sum(Consumption where Segment = 'KAM'), Count(CustomerID)) - Divide(Sum(Consumption where Segment = 'SME'), Count(CustomerID)).",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T1.Segment = 'KAM', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID) - CAST(SUM(IIF(T1.Segment = 'SME', T2.Consumption, 0)) AS REAL) / COUNT(T1.CustomerID)"
+                },
+                {
+                    "idx": 3,
+                    "name": "CZK currency filter",
+                    "alias": [
+                        "currency CZK",
+                        "CZK customers"
+                    ],
+                    "description": "\"CZK currency\" refers to T1.Currency = 'CZK'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'CZK'"
+                },
+                {
+                    "idx": 4,
+                    "name": "minimum consumption filter",
+                    "alias": [
+                        "lowest consumption",
+                        "min consumption month"
+                    ],
+                    "description": "\"minimum consumption\" refers to T2.Consumption = (SELECT MIN(Consumption) FROM yearmonth).",
+                    "type": "condition",
+                    "sql_substring": "T2.Consumption = (SELECT MIN(Consumption) FROM yearmonth)"
+                },
+                {
+                    "idx": 5,
+                    "name": "year 2013 filter",
+                    "alias": [
+                        "2013 date range",
+                        "2013 period"
+                    ],
+                    "description": "\"Date between 201301 and 201312\" refers to T2.Date BETWEEN 201301 AND 201312, indicating the year 2013.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date BETWEEN 201301 AND 201312"
+                },
+                {
+                    "idx": 6,
+                    "name": "customers yearmonth join",
+                    "alias": [
+                        "customer consumption join",
+                        "link customers to monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST((SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2012%', T2.Consumption, 0))) AS REAL) * 100 / SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2012%', T2.Consumption, 0)), CAST(SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)) AS REAL) * 100 / SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)), CAST(SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)) AS REAL) * 100 / SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID;",
+            "filename": "query_1482.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the year-over-year percentage change in consumption for customers in the SME, LAM, and KAM segments between 2012 and 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "SME consumption growth rate",
+                    "alias": [
+                        "SME YoY growth",
+                        "SME percentage change"
+                    ],
+                    "description": "SME consumption growth rate = (Sum of consumption in 2013 for SME segment - Sum of consumption in 2012 for SME segment) / Sum of consumption in 2012 for SME segment * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST((SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2012%', T2.Consumption, 0))) AS REAL) * 100 / SUM(IIF(T1.Segment = 'SME' AND T2.Date LIKE '2012%', T2.Consumption, 0))"
+                },
+                {
+                    "idx": 1,
+                    "name": "LAM consumption growth rate",
+                    "alias": [
+                        "LAM YoY growth",
+                        "LAM percentage change"
+                    ],
+                    "description": "LAM consumption growth rate = (Sum of consumption in 2013 for LAM segment - Sum of consumption in 2012 for LAM segment) / Sum of consumption in 2012 for LAM segment * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)) AS REAL) * 100 / SUM(IIF(T1.Segment = 'LAM' AND T2.Date LIKE '2012%', T2.Consumption, 0))"
+                },
+                {
+                    "idx": 2,
+                    "name": "KAM consumption growth rate",
+                    "alias": [
+                        "KAM YoY growth",
+                        "KAM percentage change"
+                    ],
+                    "description": "KAM consumption growth rate = (Sum of consumption in 2013 for KAM segment - Sum of consumption in 2012 for KAM segment) / Sum of consumption in 2012 for KAM segment * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2013%', T2.Consumption, 0)) - SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2012%', T2.Consumption, 0)) AS REAL) * 100 / SUM(IIF(T1.Segment = 'KAM' AND T2.Date LIKE '2012%', T2.Consumption, 0))"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "customer-month linkage"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption data by customer segment",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(Consumption) FROM yearmonth WHERE CustomerID = 6 AND Date BETWEEN '201308' AND '201311';",
+            "filename": "query_1483.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the total consumption for customer with ID 6 during the period from August 2013 to November 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption total"
+                    ],
+                    "description": "total consumption = Sum(Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "specific customer",
+                    "alias": [
+                        "customer filter",
+                        "target customer"
+                    ],
+                    "description": "\"CustomerID = 6\" refers to filtering data for only the customer with ID 6.",
+                    "type": "condition",
+                    "sql_substring": "CustomerID = 6"
+                },
+                {
+                    "idx": 2,
+                    "name": "date range",
+                    "alias": [
+                        "time period",
+                        "month range"
+                    ],
+                    "description": "\"Date BETWEEN '201308' AND '201311'\" refers to including records from August 2013 to November 2013 inclusive.",
+                    "type": "condition",
+                    "sql_substring": "Date BETWEEN '201308' AND '201311'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(IIF(Country = 'CZE', 1, 0)) - SUM(IIF(Country = 'SVK', 1, 0)) FROM gasstations WHERE Segment = 'Discount';",
+            "filename": "query_1484.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the difference between the number of discount gas stations in the Czech Republic and Slovakia.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "difference in station counts",
+                    "alias": [
+                        "CZE minus SVK count",
+                        "station count difference"
+                    ],
+                    "description": "difference in station counts = Sum(1 for each gas station where Country = 'CZE') - Sum(1 for each gas station where Country = 'SVK')",
+                    "type": "calculation",
+                    "sql_substring": "SUM(IIF(Country = 'CZE', 1, 0)) - SUM(IIF(Country = 'SVK', 1, 0))"
+                },
+                {
+                    "idx": 1,
+                    "name": "discount segment filter",
+                    "alias": [
+                        "segment is discount",
+                        "discount stations only"
+                    ],
+                    "description": "\"discount segment\" refers to Segment = 'Discount'",
+                    "type": "condition",
+                    "sql_substring": "Segment = 'Discount'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(IIF(CustomerID = 7, Consumption, 0)) - SUM(IIF(CustomerID = 5, Consumption, 0)) FROM yearmonth WHERE Date = '201304';",
+            "filename": "query_1485.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the difference in total consumption between customer 7 and customer 5 for the month of April 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "consumption difference",
+                    "alias": [
+                        "difference in consumption",
+                        "customer consumption difference"
+                    ],
+                    "description": "consumption difference = Sum(Consumption where CustomerID = 7) - Sum(Consumption where CustomerID = 5)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(IIF(CustomerID = 7, Consumption, 0)) - SUM(IIF(CustomerID = 5, Consumption, 0))"
+                },
+                {
+                    "idx": 1,
+                    "name": "specific month filter",
+                    "alias": [
+                        "date filter",
+                        "April 2013 filter"
+                    ],
+                    "description": "\"Date = '201304'\" refers to filtering records where the Date is April 2013 (year 2013, month 04)",
+                    "type": "condition",
+                    "sql_substring": "Date = '201304'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(Currency = 'CZK') - SUM(Currency = 'EUR') FROM customers WHERE Segment = 'SME';",
+            "filename": "query_1486.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the difference between the count of SME customers using CZK and those using EUR as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "currency difference",
+                    "alias": [
+                        "CZK minus EUR",
+                        "currency gap"
+                    ],
+                    "description": "currency difference = Sum of customers where Currency = 'CZK' minus Sum of customers where Currency = 'EUR'.",
+                    "type": "calculation",
+                    "sql_substring": "SUM(Currency = 'CZK') - SUM(Currency = 'EUR')"
+                },
+                {
+                    "idx": 1,
+                    "name": "SME segment",
+                    "alias": [
+                        "small and medium enterprise",
+                        "business customer"
+                    ],
+                    "description": "\"SME\" refers to customers where Segment = 'SME'.",
+                    "type": "condition",
+                    "sql_substring": "Segment = 'SME'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'LAM' AND T2.Date = '201310' AND T1.Currency = 'EUR' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1487.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID of the LAM segment customer who has the highest total consumption in October 2013 and uses EUR as currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "LAM segment",
+                    "alias": [
+                        "customer segment LAM"
+                    ],
+                    "description": "\"T1.Segment = 'LAM'\" refers to customers belonging to the LAM client segment",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'LAM'"
+                },
+                {
+                    "idx": 2,
+                    "name": "October 2013",
+                    "alias": [
+                        "date 201310",
+                        "month 201310"
+                    ],
+                    "description": "\"T2.Date = '201310'\" refers to the time period October 2013",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201310'"
+                },
+                {
+                    "idx": 3,
+                    "name": "EUR currency",
+                    "alias": [
+                        "currency EUR"
+                    ],
+                    "description": "\"T1.Currency = 'EUR'\" refers to customers using Euro as their currency",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'EUR'"
+                },
+                {
+                    "idx": 4,
+                    "name": "per customer",
+                    "alias": [
+                        "by customer",
+                        "customer level"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customers and yearmonth join",
+                        "link customers to monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 6,
+                    "name": "descending order by consumption",
+                    "alias": [
+                        "order by highest consumption",
+                        "sort by total consumption descending"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 7,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top 1 result",
+                        "only one record"
+                    ],
+                    "description": "Consider only 1 distinct record",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.CustomerID, SUM(T2.Consumption) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'KAM' GROUP BY T2.CustomerID ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1488.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID with the highest total consumption among customers in the KAM segment.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "KAM segment",
+                    "alias": [
+                        "client segment KAM",
+                        "customer segment KAM"
+                    ],
+                    "description": "\"KAM\" refers to customers where Segment = 'KAM'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'KAM'"
+                },
+                {
+                    "idx": 2,
+                    "name": "per customer",
+                    "alias": [
+                        "by customer",
+                        "for each customer"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T2.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption data",
+                    "alias": [
+                        "customers and yearmonth join",
+                        "link customers to monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "descending order by consumption",
+                    "alias": [
+                        "order by highest consumption",
+                        "sort by consumption descending"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 5,
+                    "name": "top record",
+                    "alias": [
+                        "limit to one result",
+                        "only first row"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(T2.Consumption) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Date = '201305' AND T1.Segment = 'KAM';",
+            "filename": "query_1489.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the total consumption for customers in the KAM segment during May 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption total"
+                    ],
+                    "description": "total consumption = Sum(Consumption)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "May 2013",
+                    "alias": [
+                        "201305",
+                        "May 2013 date"
+                    ],
+                    "description": "\"May 2013\" refers to T2.Date = '201305'",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201305'"
+                },
+                {
+                    "idx": 2,
+                    "name": "KAM segment",
+                    "alias": [
+                        "customer segment KAM",
+                        "KAM clients"
+                    ],
+                    "description": "\"KAM segment\" refers to T1.Segment = 'KAM'",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'KAM'"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption",
+                    "alias": [
+                        "consumption by customer",
+                        "customer and yearmonth join"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain consumption data per customer",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(T2.Consumption > 46.73, 1, 0)) AS REAL) * 100 / COUNT(T1.CustomerID) FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'LAM';",
+            "filename": "query_1490.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of LAM segment customers whose monthly consumption exceeds 46.73.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "percentage of customers",
+                    "alias": [
+                        "proportion of customers",
+                        "customer percentage"
+                    ],
+                    "description": "percentage of customers = Divide(Sum(1 if Consumption > 46.73 else 0), Count(CustomerID)) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T2.Consumption > 46.73, 1, 0)) AS REAL) * 100 / COUNT(T1.CustomerID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "LAM segment",
+                    "alias": [
+                        "client segment LAM",
+                        "customer segment LAM"
+                    ],
+                    "description": "\"LAM segment\" refers to T1.Segment = 'LAM'",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'LAM'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "customer monthly data"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain monthly consumption per customer",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT Country, (SELECT COUNT(GasStationID) FROM gasstations WHERE Segment = 'Value for money') FROM gasstations WHERE Segment = 'Value for money' GROUP BY Country ORDER BY COUNT(GasStationID) DESC LIMIT 1;",
+            "filename": "query_1491.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the country with the highest number of gas stations in the 'Value for money' segment and return the country name along with the total count of such stations.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total value for money stations",
+                    "alias": [
+                        "count of value stations",
+                        "number of budget gas stations"
+                    ],
+                    "description": "total value for money stations = Count(GasStationID where Segment = 'Value for money') from the gasstations table.",
+                    "type": "calculation",
+                    "sql_substring": "(SELECT COUNT(GasStationID) FROM gasstations WHERE Segment = 'Value for money')"
+                },
+                {
+                    "idx": 1,
+                    "name": "station count per group",
+                    "alias": [
+                        "count of gas stations",
+                        "number of stations"
+                    ],
+                    "description": "station count per group = COUNT(GasStationID) to measure the number of gas stations in each country after grouping.",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(GasStationID)"
+                },
+                {
+                    "idx": 2,
+                    "name": "value for money segment",
+                    "alias": [
+                        "budget segment",
+                        "affordable gas stations"
+                    ],
+                    "description": "\"Value for money\" refers to gas stations where Segment = 'Value for money', filtering only those in the budget-oriented chain segment.",
+                    "type": "condition",
+                    "sql_substring": "Segment = 'Value for money'"
+                },
+                {
+                    "idx": 3,
+                    "name": "country level aggregation",
+                    "alias": [
+                        "by country",
+                        "group by nation"
+                    ],
+                    "description": "Should consider Country when aggregating station count per group to ensure counts are computed per country.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY Country"
+                },
+                {
+                    "idx": 4,
+                    "name": "descending order by station count",
+                    "alias": [
+                        "order by most stations",
+                        "sort by count descending"
+                    ],
+                    "description": "Consider records in descending order of station count to prioritize countries with more value for money gas stations.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY COUNT(GasStationID) DESC"
+                },
+                {
+                    "idx": 5,
+                    "name": "top result only",
+                    "alias": [
+                        "limit to one",
+                        "single top country"
+                    ],
+                    "description": "Consider only 1 distinct record, limiting output to the country with the highest count of value for money gas stations.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(Currency = 'EUR') AS REAL) * 100 / COUNT(CustomerID) FROM customers WHERE Segment = 'KAM';",
+            "filename": "query_1492.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of customers in the 'KAM' segment who use EUR as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "percentage of EUR customers",
+                    "alias": [
+                        "EUR usage rate",
+                        "proportion of EUR currency"
+                    ],
+                    "description": "percentage of EUR customers = Divide(SUM(Currency equals 'EUR'), COUNT(CustomerID)) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(Currency = 'EUR') AS REAL) * 100 / COUNT(CustomerID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "KAM segment filter",
+                    "alias": [
+                        "client segment KAM",
+                        "KAM customers only"
+                    ],
+                    "description": "\"KAM\" refers to Customer Segment equals 'KAM'",
+                    "type": "condition",
+                    "sql_substring": "Segment = 'KAM'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(Consumption > 528.3, 1, 0)) AS REAL) * 100 / COUNT(CustomerID) FROM yearmonth WHERE Date = '201202';",
+            "filename": "query_1493.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of customers whose consumption exceeded 528.3 in February 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "percentage of customers",
+                    "alias": [
+                        "consumption percentage",
+                        "high consumption rate"
+                    ],
+                    "description": "percentage of customers = Divide(Sum(1 where Consumption > 528.3), Count(CustomerID)) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(Consumption > 528.3, 1, 0)) AS REAL) * 100 / COUNT(CustomerID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "February 2012",
+                    "alias": [
+                        "201202",
+                        "Feb 2012"
+                    ],
+                    "description": "\"February 2012\" refers to Date = '201202'",
+                    "type": "condition",
+                    "sql_substring": "Date = '201202'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(Segment = 'Premium', 1, 0)) AS REAL) * 100 / COUNT(GasStationID) FROM gasstations WHERE Country = 'SVK';",
+            "filename": "query_1494.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of premium segment gas stations in Slovakia.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "premium segment percentage",
+                    "alias": [
+                        "percentage of premium gas stations",
+                        "proportion of premium segment"
+                    ],
+                    "description": "premium segment percentage = Divide(Sum of gas stations where Segment = 'Premium'), Count(GasStationID)) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(Segment = 'Premium', 1, 0)) AS REAL) * 100 / COUNT(GasStationID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "country filter",
+                    "alias": [
+                        "location filter",
+                        "Slovakia condition"
+                    ],
+                    "description": "\"Country = 'SVK'\" refers to filtering gas stations located in Slovakia (SVK)",
+                    "type": "condition",
+                    "sql_substring": "Country = 'SVK'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Date = '201309' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) DESC LIMIT 1;",
+            "filename": "query_1495.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID with the highest total consumption in September 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "September 2013",
+                    "alias": [
+                        "201309",
+                        "specific month"
+                    ],
+                    "description": "\"T2.Date = '201309'\" refers to the time period of September 2013.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201309'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer granularity",
+                    "alias": [
+                        "per customer",
+                        "by customer"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "customers and yearmonth join",
+                        "link customers to consumption"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to access monthly consumption per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "descending order by consumption",
+                    "alias": [
+                        "order by highest consumption",
+                        "sort by total consumption descending"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) DESC"
+                },
+                {
+                    "idx": 5,
+                    "name": "top record only",
+                    "alias": [
+                        "limit to one",
+                        "single result"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.Segment FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Date = '201309' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) ASC LIMIT 1;",
+            "filename": "query_1496.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer segment of the customer with the lowest total consumption in September 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "September 2013",
+                    "alias": [
+                        "201309",
+                        "September 2013 date"
+                    ],
+                    "description": "\"T2.Date = '201309'\" refers to records where the date is September 2013.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201309'"
+                },
+                {
+                    "idx": 2,
+                    "name": "per customer",
+                    "alias": [
+                        "by customer",
+                        "customer level"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "customer and month data link"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to obtain consumption data per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "ascending order by consumption",
+                    "alias": [
+                        "lowest consumption first",
+                        "sort by consumption ascending"
+                    ],
+                    "description": "Consider records ordered by total consumption in ascending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) ASC"
+                },
+                {
+                    "idx": 5,
+                    "name": "limit to one record",
+                    "alias": [
+                        "top 1",
+                        "only one result"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Date = '201206' AND T1.Segment = 'SME' GROUP BY T1.CustomerID ORDER BY SUM(T2.Consumption) ASC LIMIT 1;",
+            "filename": "query_1497.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID from the SME segment who had the lowest total consumption in June 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(T2.Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "June 2012",
+                    "alias": [
+                        "201206",
+                        "month of June 2012"
+                    ],
+                    "description": "\"T2.Date = '201206'\" refers to the date being June 2012.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201206'"
+                },
+                {
+                    "idx": 2,
+                    "name": "SME segment",
+                    "alias": [
+                        "SME",
+                        "small and medium enterprise"
+                    ],
+                    "description": "\"T1.Segment = 'SME'\" refers to customers belonging to the SME client segment.",
+                    "type": "condition",
+                    "sql_substring": "T1.Segment = 'SME'"
+                },
+                {
+                    "idx": 3,
+                    "name": "per customer",
+                    "alias": [
+                        "by customer",
+                        "customer level"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "customer consumption",
+                    "alias": [
+                        "customer and month data",
+                        "customer-month join"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to link customer segments with monthly consumption.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 5,
+                    "name": "ascending order",
+                    "alias": [
+                        "lowest first",
+                        "ASC"
+                    ],
+                    "description": "Consider records ordered by total consumption in ascending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(T2.Consumption) ASC"
+                },
+                {
+                    "idx": 6,
+                    "name": "limit result",
+                    "alias": [
+                        "LIMIT 1",
+                        "top 1 record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(Consumption) FROM yearmonth WHERE SUBSTRING(Date, 1, 4) = '2012' GROUP BY SUBSTRING(Date, 5, 2) ORDER BY SUM(Consumption) DESC LIMIT 1;",
+            "filename": "query_1498.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the month in 2012 with the highest total consumption and return its total consumption value.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total consumption",
+                    "alias": [
+                        "sum of consumption",
+                        "consumption sum"
+                    ],
+                    "description": "total consumption = SUM(Consumption).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(Consumption)"
+                },
+                {
+                    "idx": 1,
+                    "name": "year filter",
+                    "alias": [
+                        "filter by year",
+                        "date year condition"
+                    ],
+                    "description": "\"2012\" refers to SUBSTRING(Date, 1, 4) = '2012'.",
+                    "type": "condition",
+                    "sql_substring": "SUBSTRING(Date, 1, 4) = '2012'"
+                },
+                {
+                    "idx": 2,
+                    "name": "group by month",
+                    "alias": [
+                        "monthly grouping",
+                        "group month"
+                    ],
+                    "description": "Should consider SUBSTRING(Date, 5, 2) when aggregating total consumption.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY SUBSTRING(Date, 5, 2)"
+                },
+                {
+                    "idx": 3,
+                    "name": "order by consumption descending",
+                    "alias": [
+                        "sort by consumption high to low",
+                        "descending consumption order"
+                    ],
+                    "description": "Consider records ordered by total consumption in descending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(Consumption) DESC"
+                },
+                {
+                    "idx": 4,
+                    "name": "limit to one result",
+                    "alias": [
+                        "top one result",
+                        "only one record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(T2.Consumption) / 12 AS MonthlyConsumption FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Currency = 'EUR' GROUP BY T1.CustomerID ORDER BY MonthlyConsumption DESC LIMIT 1;",
+            "filename": "query_1499.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the highest average monthly consumption for customers who use EUR as their currency by calculating total consumption over 12 months.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "Monthly Consumption",
+                    "alias": [
+                        "average monthly consumption",
+                        "monthly average",
+                        "consumption per month"
+                    ],
+                    "description": "MonthlyConsumption = Divide(Sum(Consumption), 12)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Consumption) / 12 AS MonthlyConsumption"
+                },
+                {
+                    "idx": 1,
+                    "name": "Currency Filter",
+                    "alias": [
+                        "EUR currency",
+                        "currency condition"
+                    ],
+                    "description": "\"T1.Currency = 'EUR'\" refers to filtering only customers whose currency is Euro (EUR)",
+                    "type": "condition",
+                    "sql_substring": "T1.Currency = 'EUR'"
+                },
+                {
+                    "idx": 2,
+                    "name": "Customer Dimension",
+                    "alias": [
+                        "per customer",
+                        "customer level"
+                    ],
+                    "description": "Should consider CustomerID when aggregating consumption values",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T1.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "Customer Consumption Join",
+                    "alias": [
+                        "customers yearmonth join",
+                        "join on CustomerID"
+                    ],
+                    "description": "Should inner join customers and yearmonth ON CustomerID to link customer details with consumption data",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 4,
+                    "name": "Descending Order",
+                    "alias": [
+                        "order by descending",
+                        "sort from highest"
+                    ],
+                    "description": "Consider records ordered by MonthlyConsumption in descending order",
+                    "type": "output",
+                    "sql_substring": "ORDER BY MonthlyConsumption DESC"
+                },
+                {
+                    "idx": 5,
+                    "name": "Top Record",
+                    "alias": [
+                        "limit to one",
+                        "only first result"
+                    ],
+                    "description": "Consider only 1 distinct record",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T3.Description FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID WHERE T2.Date = '201309';",
+            "filename": "query_1500.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the product descriptions purchased by customers during September 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "September 2013",
+                    "alias": [
+                        "201309",
+                        "September 2013 filter",
+                        "date condition"
+                    ],
+                    "description": "\"September 2013\" refers to T2.Date = '201309'.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201309'"
+                },
+                {
+                    "idx": 1,
+                    "name": "join transactions with customer and product data",
+                    "alias": [
+                        "relate transactions to customers and products",
+                        "link transaction records"
+                    ],
+                    "description": "Should inner join transactions_1k, yearmonth, and products on CustomerID and ProductID to connect transaction records with customer monthly consumption and product details.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN yearmonth AS T3 ON T1.CustomerID = T3.CustomerID WHERE T3.Date = '201306';",
+            "filename": "query_1501.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the distinct countries where gas stations are located for transactions made by customers who had activity in June 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "June 2013",
+                    "alias": [
+                        "201306",
+                        "month of June 2013"
+                    ],
+                    "description": "\"June 2013\" refers to T3.Date = '201306'.",
+                    "type": "condition",
+                    "sql_substring": "T3.Date = '201306'"
+                },
+                {
+                    "idx": 1,
+                    "name": "join transactions gasstations yearmonth",
+                    "alias": [
+                        "transaction station customer join",
+                        "three-way join"
+                    ],
+                    "description": "Should inner join transactions_1k, gasstations, and yearmonth on GasStationID and CustomerID to link transaction data with gas station location and customer monthly consumption.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN yearmonth AS T3 ON T1.CustomerID = T3.CustomerID"
+                },
+                {
+                    "idx": 2,
+                    "name": "distinct countries",
+                    "alias": [
+                        "unique countries",
+                        "deduplicated countries"
+                    ],
+                    "description": "Consider only distinct records to avoid duplicate country entries in the output.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T3.ChainID FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN gasstations AS T3 ON T1.GasStationID = T3.GasStationID WHERE T2.Currency = 'EUR';",
+            "filename": "query_1502.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the chain IDs of gas stations where customers using EUR currency have made transactions.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "EUR currency",
+                    "alias": [
+                        "Euro currency",
+                        "currency filter"
+                    ],
+                    "description": "\"EUR currency\" refers to T2.Currency = 'EUR'.",
+                    "type": "condition",
+                    "sql_substring": "T2.Currency = 'EUR'"
+                },
+                {
+                    "idx": 1,
+                    "name": "join transactions with customers and gas stations",
+                    "alias": [
+                        "transaction customer station join",
+                        "link transaction to chain"
+                    ],
+                    "description": "Should inner join transactions_1k, customers, and gasstations on CustomerID and GasStationID to link transaction records with customer currency and gas station chain information.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN gasstations AS T3 ON T1.GasStationID = T3.GasStationID"
+                },
+                {
+                    "idx": 2,
+                    "name": "distinct output",
+                    "alias": [
+                        "deduplicated results",
+                        "unique chains"
+                    ],
+                    "description": "Consider only distinct records to avoid duplicate ChainIDs in the result.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T1.ProductID, T3.Description FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID WHERE T2.Currency = 'EUR';",
+            "filename": "query_1503.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the product IDs and their descriptions for all transactions made by customers using the EUR currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "currency filter",
+                    "alias": [
+                        "EUR currency",
+                        "customer currency"
+                    ],
+                    "description": "\"T2.Currency = 'EUR'\" refers to filtering only customers whose transaction currency is Euro.",
+                    "type": "condition",
+                    "sql_substring": "T2.Currency = 'EUR'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction customer product join",
+                    "alias": [
+                        "transactions customers products link",
+                        "join transactions with products via customers"
+                    ],
+                    "description": "Should inner join transactions_1k, customers ON CustomerID and then join products ON ProductID to connect transaction records with product details through customer information.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID"
+                },
+                {
+                    "idx": 2,
+                    "name": "distinct output",
+                    "alias": [
+                        "deduplicated results",
+                        "unique records"
+                    ],
+                    "description": "Consider only distinct records to avoid duplicate product entries in the result.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT AVG(Amount) FROM transactions_1k WHERE Date LIKE '2012-01%';",
+            "filename": "query_1504.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the average transaction amount for purchases made in January 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "average amount",
+                    "alias": [
+                        "mean amount",
+                        "avg purchase quantity"
+                    ],
+                    "description": "average amount = AVG(Amount)",
+                    "type": "calculation",
+                    "sql_substring": "AVG(Amount)"
+                },
+                {
+                    "idx": 1,
+                    "name": "January 2012 transactions",
+                    "alias": [
+                        "transactions in 2012-01",
+                        "date filter January"
+                    ],
+                    "description": "\"January 2012\" refers to Date LIKE '2012-01%'",
+                    "type": "condition",
+                    "sql_substring": "Date LIKE '2012-01%'"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(*) FROM yearmonth AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.Currency = 'EUR' AND T1.Consumption > 1000.00;",
+            "filename": "query_1505.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of customer records with consumption exceeding 1000.00 in EUR currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "record count",
+                    "alias": [
+                        "count",
+                        "number of records"
+                    ],
+                    "description": "record count = Count all rows after applying filters.",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(*)"
+                },
+                {
+                    "idx": 1,
+                    "name": "currency filter",
+                    "alias": [
+                        "EUR filter",
+                        "currency condition"
+                    ],
+                    "description": "\"EUR\" refers to T2.Currency = 'EUR'.",
+                    "type": "condition",
+                    "sql_substring": "T2.Currency = 'EUR'"
+                },
+                {
+                    "idx": 2,
+                    "name": "high consumption",
+                    "alias": [
+                        "consumption threshold",
+                        "consumption over 1000"
+                    ],
+                    "description": "\"consumption > 1000.00\" refers to T1.Consumption > 1000.00.",
+                    "type": "condition",
+                    "sql_substring": "T1.Consumption > 1000.00"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption relation",
+                    "alias": [
+                        "yearmonth customers join",
+                        "customer data link"
+                    ],
+                    "description": "Should inner join yearmonth and customers ON CustomerID to obtain customer currency information for consumption records.",
+                    "type": "relation",
+                    "sql_substring": "FROM yearmonth AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T3.Description FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID WHERE T2.Country = 'CZE';",
+            "filename": "query_1506.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the descriptions of products sold at gas stations located in the Czech Republic.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "country filter",
+                    "alias": [
+                        "Czech Republic filter",
+                        "location condition"
+                    ],
+                    "description": "\"T2.Country = 'CZE'\" refers to filtering gas stations located in the Czech Republic.",
+                    "type": "condition",
+                    "sql_substring": "T2.Country = 'CZE'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction product join",
+                    "alias": [
+                        "product transaction link",
+                        "gas station product connection"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID, then inner join with products ON ProductID to link transaction records to product descriptions.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID"
+                },
+                {
+                    "idx": 2,
+                    "name": "distinct output",
+                    "alias": [
+                        "deduplicated results",
+                        "unique products"
+                    ],
+                    "description": "Consider only distinct records to avoid duplicate product descriptions in the result.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T1.Time FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T2.ChainID = 11;",
+            "filename": "query_1507.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the distinct times when transactions occurred at gas stations belonging to chain ID 11.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "chain ID filter",
+                    "alias": [
+                        "ChainID 11",
+                        "gas station chain condition"
+                    ],
+                    "description": "\"T2.ChainID = 11\" refers to filtering gas stations that belong to chain ID 11.",
+                    "type": "condition",
+                    "sql_substring": "T2.ChainID = 11"
+                },
+                {
+                    "idx": 1,
+                    "name": "transactions gasstations join",
+                    "alias": [
+                        "transaction station link",
+                        "join on GasStationID"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to connect transaction records with their corresponding gas station details.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                },
+                {
+                    "idx": 2,
+                    "name": "distinct times",
+                    "alias": [
+                        "unique time values",
+                        "deduplicated time output"
+                    ],
+                    "description": "Consider only distinct records of Time in the output to avoid duplicates.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(T1.TransactionID) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T2.Country = 'CZE' AND T1.Price > 1000;",
+            "filename": "query_1508.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of transactions that occurred at gas stations located in the Czech Republic where the transaction price exceeded 1000.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction count",
+                    "alias": [
+                        "number of transactions",
+                        "count of transactions"
+                    ],
+                    "description": "transaction count = Count(TransactionID)",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(T1.TransactionID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "country filter",
+                    "alias": [
+                        "gas station country",
+                        "Czech Republic location"
+                    ],
+                    "description": "\"Country = 'CZE'\" refers to filtering gas stations located in the Czech Republic",
+                    "type": "condition",
+                    "sql_substring": "T2.Country = 'CZE'"
+                },
+                {
+                    "idx": 2,
+                    "name": "high price threshold",
+                    "alias": [
+                        "price over 1000",
+                        "expensive transaction"
+                    ],
+                    "description": "\"Price > 1000\" refers to transactions where the price is greater than 1000",
+                    "type": "condition",
+                    "sql_substring": "T1.Price > 1000"
+                },
+                {
+                    "idx": 3,
+                    "name": "transaction to gas station link",
+                    "alias": [
+                        "gas station join",
+                        "transaction location join"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain gas station details for each transaction",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(T1.TransactionID) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T2.Country = 'CZE' AND STRFTIME('%Y', T1.Date) >= '2012';",
+            "filename": "query_1509.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of transactions that occurred in gas stations located in the Czech Republic from the year 2012 onwards.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction count",
+                    "alias": [
+                        "number of transactions",
+                        "total transactions"
+                    ],
+                    "description": "transaction count = Count(TransactionID)",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(T1.TransactionID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "country filter",
+                    "alias": [
+                        "Czech Republic",
+                        "CZE"
+                    ],
+                    "description": "\"Country = 'CZE'\" refers to filtering gas stations located in the Czech Republic",
+                    "type": "condition",
+                    "sql_substring": "T2.Country = 'CZE'"
+                },
+                {
+                    "idx": 2,
+                    "name": "year filter",
+                    "alias": [
+                        "from 2012",
+                        "after 2011"
+                    ],
+                    "description": "\"STRFTIME('%Y', T1.Date) >= '2012'\" refers to transactions occurring in or after the year 2012",
+                    "type": "condition",
+                    "sql_substring": "STRFTIME('%Y', T1.Date) >= '2012'"
+                },
+                {
+                    "idx": 3,
+                    "name": "gas station transaction join",
+                    "alias": [
+                        "transaction station link",
+                        "station transaction connection"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain country information for each transaction",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT AVG(T1.Price) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T2.Country = 'CZE';",
+            "filename": "query_1510.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the average price of transactions at gas stations located in the Czech Republic.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "average price",
+                    "alias": [
+                        "avg price",
+                        "mean price"
+                    ],
+                    "description": "average price = AVG(Price) over transactions after joining with gas station data.",
+                    "type": "calculation",
+                    "sql_substring": "AVG(T1.Price)"
+                },
+                {
+                    "idx": 1,
+                    "name": "country filter",
+                    "alias": [
+                        "location filter",
+                        "CZE filter"
+                    ],
+                    "description": "\"Country = 'CZE'\" refers to filtering only gas stations located in the Czech Republic.",
+                    "type": "condition",
+                    "sql_substring": "T2.Country = 'CZE'"
+                },
+                {
+                    "idx": 2,
+                    "name": "transaction gas station join",
+                    "alias": [
+                        "transactions to gas stations",
+                        "join on gas station"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain country and chain information for each transaction.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT AVG(T1.Price) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN customers AS T3 ON T1.CustomerID = T3.CustomerID WHERE T3.Currency = 'EUR';",
+            "filename": "query_1511.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the average price of transactions made by customers who use EUR as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "average price",
+                    "alias": [
+                        "avg price",
+                        "mean price"
+                    ],
+                    "description": "average price = AVG(T1.Price).",
+                    "type": "calculation",
+                    "sql_substring": "AVG(T1.Price)"
+                },
+                {
+                    "idx": 1,
+                    "name": "currency filter",
+                    "alias": [
+                        "EUR currency",
+                        "currency condition"
+                    ],
+                    "description": "\"T3.Currency = 'EUR'\" refers to filtering only customers whose currency is Euro (EUR).",
+                    "type": "condition",
+                    "sql_substring": "T3.Currency = 'EUR'"
+                },
+                {
+                    "idx": 2,
+                    "name": "transaction customer station join",
+                    "alias": [
+                        "transactions gasstations customers join",
+                        "join transaction with customer and station"
+                    ],
+                    "description": "Should inner join transactions_1k, gasstations, and customers ON GasStationID and CustomerID to link transaction records with customer and gas station information.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN customers AS T3 ON T1.CustomerID = T3.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CustomerID FROM transactions_1k WHERE Date = '2012-08-25' GROUP BY CustomerID ORDER BY SUM(Price) DESC LIMIT 1;",
+            "filename": "query_1512.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer who spent the highest total amount on transactions on August 25, 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total spending",
+                    "alias": [
+                        "sum of price",
+                        "total price"
+                    ],
+                    "description": "total spending = SUM(Price)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(Price)"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction date filter",
+                    "alias": [
+                        "specific date",
+                        "purchase date condition"
+                    ],
+                    "description": "\"Date = '2012-08-25'\" refers to transactions that occurred on August 25, 2012",
+                    "type": "condition",
+                    "sql_substring": "Date = '2012-08-25'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer grouping",
+                    "alias": [
+                        "group by customer",
+                        "per customer"
+                    ],
+                    "description": "Should consider CustomerID when aggregating total spending",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "spending rank order",
+                    "alias": [
+                        "descending total spending",
+                        "order by total price"
+                    ],
+                    "description": "Consider records ordered by total spending in descending order",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(Price) DESC"
+                },
+                {
+                    "idx": 4,
+                    "name": "top record only",
+                    "alias": [
+                        "limit to one",
+                        "single result"
+                    ],
+                    "description": "Consider only 1 distinct record",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-25' ORDER BY T1.Time DESC LIMIT 1;",
+            "filename": "query_1513.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the country of the gas station where the most recent transaction occurred on August 25, 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date filter",
+                        "specific date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-25'\" refers to filtering transactions that occurred on August 25, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-25'"
+                },
+                {
+                    "idx": 1,
+                    "name": "gas station location",
+                    "alias": [
+                        "station country",
+                        "gas station details"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain the country of the gas station involved in each transaction.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                },
+                {
+                    "idx": 2,
+                    "name": "latest transaction",
+                    "alias": [
+                        "most recent",
+                        "reverse time order"
+                    ],
+                    "description": "Consider records ordered by time in descending order to prioritize the latest transaction.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY T1.Time DESC"
+                },
+                {
+                    "idx": 3,
+                    "name": "single result",
+                    "alias": [
+                        "limit one",
+                        "top record"
+                    ],
+                    "description": "Consider only 1 distinct record, as the query limits the output to the top row after sorting.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT DISTINCT T3.Currency FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN customers AS T3 ON T1.CustomerID = T3.CustomerID WHERE T1.Date = '2012-08-24' AND T1.Time = '16:25:00';",
+            "filename": "query_1514.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the distinct currencies of customers who made transactions at gas stations on August 24, 2012, at exactly 4:25 PM.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-24'\" refers to filtering transactions that occurred on August 24, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-24'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction time",
+                    "alias": [
+                        "time of transaction",
+                        "purchase time"
+                    ],
+                    "description": "\"T1.Time = '16:25:00'\" refers to filtering transactions that occurred exactly at 4:25 PM.",
+                    "type": "condition",
+                    "sql_substring": "T1.Time = '16:25:00'"
+                },
+                {
+                    "idx": 2,
+                    "name": "join transaction with station and customer",
+                    "alias": [
+                        "transaction station customer link",
+                        "link transaction to customer and gas station"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID, then inner join with customers ON CustomerID to connect transaction records to customer and gas station details.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN customers AS T3 ON T1.CustomerID = T3.CustomerID"
+                },
+                {
+                    "idx": 3,
+                    "name": "distinct output",
+                    "alias": [
+                        "deduplicated result",
+                        "unique records"
+                    ],
+                    "description": "Consider only distinct records to avoid duplicate currencies in the output.",
+                    "type": "output",
+                    "sql_substring": "DISTINCT"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Segment FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.date = '2012-08-23' AND T1.time = '21:20:00';",
+            "filename": "query_1515.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer segments of transactions that occurred on August 23, 2012, at exactly 21:20:00.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.date = '2012-08-23'\" refers to filtering transactions that occurred on the specific date August 23, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.date = '2012-08-23'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction time",
+                    "alias": [
+                        "time of transaction",
+                        "purchase time"
+                    ],
+                    "description": "\"T1.time = '21:20:00'\" refers to filtering transactions that occurred at exactly 21:20:00 (9:20 PM).",
+                    "type": "condition",
+                    "sql_substring": "T1.time = '21:20:00'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer segment join",
+                    "alias": [
+                        "join customer data",
+                        "link transaction to customer"
+                    ],
+                    "description": "Should inner join transactions_1k and customers ON CustomerID to obtain the customer segment information for each transaction.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(T1.TransactionID) FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Date = '2012-08-26' AND T1.Time < '13:00:00' AND T2.Currency = 'CZK';",
+            "filename": "query_1516.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of transactions made on August 26, 2012, before 1 PM by customers using Czech koruna (CZK) as their currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction count",
+                    "alias": [
+                        "number of transactions",
+                        "count of sales"
+                    ],
+                    "description": "transaction count = Count(TransactionID)",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(T1.TransactionID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"on August 26, 2012\" refers to T1.Date = '2012-08-26'",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-26'"
+                },
+                {
+                    "idx": 2,
+                    "name": "transaction time",
+                    "alias": [
+                        "time of purchase",
+                        "before 1 PM"
+                    ],
+                    "description": "\"before 1 PM\" refers to T1.Time < '13:00:00'",
+                    "type": "condition",
+                    "sql_substring": "T1.Time < '13:00:00'"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer currency",
+                    "alias": [
+                        "currency type",
+                        "payment currency"
+                    ],
+                    "description": "\"using Czech koruna\" refers to T2.Currency = 'CZK'",
+                    "type": "condition",
+                    "sql_substring": "T2.Currency = 'CZK'"
+                },
+                {
+                    "idx": 4,
+                    "name": "transaction customer relation",
+                    "alias": [
+                        "link transaction to customer",
+                        "join transaction and customer"
+                    ],
+                    "description": "Should inner join transactions_1k and customers ON CustomerID to obtain customer details for each transaction",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Segment FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID ORDER BY Date ASC LIMIT 1;",
+            "filename": "query_1517.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer segment of the customer who made the earliest transaction.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "customer segment",
+                    "alias": [
+                        "client segment",
+                        "segment"
+                    ],
+                    "description": "Should inner join transactions_1k and customers ON CustomerID to obtain the customer's segment information.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                },
+                {
+                    "idx": 1,
+                    "name": "earliest transaction",
+                    "alias": [
+                        "first transaction",
+                        "oldest transaction"
+                    ],
+                    "description": "Consider records ordered by Date in ascending order.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY Date ASC"
+                },
+                {
+                    "idx": 2,
+                    "name": "limit result",
+                    "alias": [
+                        "top record",
+                        "single result"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-24' AND T1.Time = '12:42:00';",
+            "filename": "query_1518.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the country of the gas station where a transaction occurred on August 24, 2012, at 12:42:00.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-24'\" refers to filtering transactions that occurred on August 24, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-24'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction time",
+                    "alias": [
+                        "time of transaction",
+                        "purchase time"
+                    ],
+                    "description": "\"T1.Time = '12:42:00'\" refers to filtering transactions that occurred exactly at 12:42:00.",
+                    "type": "condition",
+                    "sql_substring": "T1.Time = '12:42:00'"
+                },
+                {
+                    "idx": 2,
+                    "name": "gas station location",
+                    "alias": [
+                        "station country",
+                        "gas station country"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain the country of the gas station where the transaction took place.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.ProductID FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-23' AND T1.Time = '21:20:00';",
+            "filename": "query_1519.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the product IDs from transactions that occurred at exactly 9:20 PM on August 23, 2012, at any gas station.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-23'\" refers to filtering transactions that occurred on August 23, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-23'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction time",
+                    "alias": [
+                        "time of transaction",
+                        "purchase time"
+                    ],
+                    "description": "\"T1.Time = '21:20:00'\" refers to filtering transactions that occurred exactly at 9:20 PM.",
+                    "type": "condition",
+                    "sql_substring": "T1.Time = '21:20:00'"
+                },
+                {
+                    "idx": 2,
+                    "name": "transaction gas station join",
+                    "alias": [
+                        "gas station transaction link",
+                        "link transactions to gas stations"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain gas station details for each transaction.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T1.CustomerID, T2.Date, T2.Consumption FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Date = '2012-08-24' AND T1.Price = 124.05 AND T2.Date = '201201';",
+            "filename": "query_1520.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer ID, month-year date, and consumption for transactions that occurred on August 24, 2012, with a price of 124.05, linked through customer membership in the monthly consumption records from January 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-24'\" refers to filtering transactions that occurred exactly on August 24, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-24'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction price",
+                    "alias": [
+                        "price paid",
+                        "item price"
+                    ],
+                    "description": "\"T1.Price = 124.05\" refers to filtering transactions where the unit price was exactly 124.05.",
+                    "type": "condition",
+                    "sql_substring": "T1.Price = 124.05"
+                },
+                {
+                    "idx": 2,
+                    "name": "monthly consumption date",
+                    "alias": [
+                        "yearmonth date",
+                        "consumption period"
+                    ],
+                    "description": "\"T2.Date = '201201'\" refers to filtering monthly consumption records corresponding to January 2012.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201201'"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "transactions yearmonth join",
+                        "customer monthly data link"
+                    ],
+                    "description": "Should inner join transactions_1k and yearmonth ON CustomerID to link individual transactions with monthly consumption summaries per customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT COUNT(T1.TransactionID) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-26' AND T1.Time BETWEEN '08:00:00' AND '09:00:00' AND T2.Country = 'CZE';",
+            "filename": "query_1521.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Count the number of transactions that occurred on August 26, 2012, between 8:00 AM and 9:00 AM at gas stations located in the Czech Republic.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction count",
+                    "alias": [
+                        "number of transactions",
+                        "count of transactions"
+                    ],
+                    "description": "transaction count = Count(T1.TransactionID).",
+                    "type": "calculation",
+                    "sql_substring": "COUNT(T1.TransactionID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "specific date"
+                    ],
+                    "description": "\"August 26, 2012\" refers to T1.Date = '2012-08-26'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-26'"
+                },
+                {
+                    "idx": 2,
+                    "name": "time range",
+                    "alias": [
+                        "morning hour",
+                        "hourly window"
+                    ],
+                    "description": "\"between 8:00 AM and 9:00 AM\" refers to T1.Time BETWEEN '08:00:00' AND '09:00:00'.",
+                    "type": "condition",
+                    "sql_substring": "T1.Time BETWEEN '08:00:00' AND '09:00:00'"
+                },
+                {
+                    "idx": 3,
+                    "name": "country filter",
+                    "alias": [
+                        "location by country",
+                        "Czech Republic stations"
+                    ],
+                    "description": "\"located in the Czech Republic\" refers to T2.Country = 'CZE'.",
+                    "type": "condition",
+                    "sql_substring": "T2.Country = 'CZE'"
+                },
+                {
+                    "idx": 4,
+                    "name": "gas station transaction join",
+                    "alias": [
+                        "transaction station link",
+                        "station transaction connection"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to link each transaction to its corresponding gas station details.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Currency FROM yearmonth AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Date = '201306' AND T1.Consumption = 214582.17;",
+            "filename": "query_1522.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the currency of customers whose consumption was exactly 214582.17 in June 2013.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "date filter",
+                    "alias": [
+                        "time condition",
+                        "specific month"
+                    ],
+                    "description": "\"T1.Date = '201306'\" refers to filtering records for the month of June 2013.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '201306'"
+                },
+                {
+                    "idx": 1,
+                    "name": "consumption value",
+                    "alias": [
+                        "exact consumption",
+                        "consumption amount"
+                    ],
+                    "description": "\"T1.Consumption = 214582.17\" refers to selecting only those records where the consumption value is exactly 214582.17.",
+                    "type": "condition",
+                    "sql_substring": "T1.Consumption = 214582.17"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer consumption join",
+                    "alias": [
+                        "yearmonth customers link",
+                        "join on customer ID"
+                    ],
+                    "description": "Should inner join yearmonth and customers ON CustomerID to associate customer-level data such as currency with their monthly consumption.",
+                    "type": "relation",
+                    "sql_substring": "FROM yearmonth AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.CardID = '667467';",
+            "filename": "query_1523.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the country of gas stations where transactions were made using a specific card with ID '667467'.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "card ID filter",
+                    "alias": [
+                        "specific card",
+                        "CardID condition"
+                    ],
+                    "description": "\"CardID = '667467'\" refers to filtering transactions made using the card with ID 667467.",
+                    "type": "condition",
+                    "sql_substring": "T1.CardID = '667467'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction gas station join",
+                    "alias": [
+                        "gas station location join",
+                        "station transaction link"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain the country information of the gas stations where transactions occurred.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-24' AND T1.Price = 548.4;",
+            "filename": "query_1524.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the countries of gas stations where a transaction occurred on August 24, 2012, with a price of exactly 548.4.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "transaction date",
+                    "alias": [
+                        "date of transaction",
+                        "purchase date"
+                    ],
+                    "description": "\"T1.Date = '2012-08-24'\" refers to filtering transactions that occurred on August 24, 2012.",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-24'"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction price",
+                    "alias": [
+                        "price",
+                        "total price"
+                    ],
+                    "description": "\"T1.Price = 548.4\" refers to filtering transactions where the total price is exactly 548.4.",
+                    "type": "condition",
+                    "sql_substring": "T1.Price = 548.4"
+                },
+                {
+                    "idx": 2,
+                    "name": "gas station country",
+                    "alias": [
+                        "station country",
+                        "country"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain the country of the gas station where the transaction took place.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(T2.Currency = 'EUR', 1, 0)) AS REAL) * 100 / COUNT(T1.CustomerID) FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Date = '2012-08-25';",
+            "filename": "query_1525.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of transactions made by customers using EUR currency on August 25, 2012.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "percentage of EUR customers",
+                    "alias": [
+                        "EUR customer percentage",
+                        "proportion of EUR users"
+                    ],
+                    "description": "percentage of EUR customers = Divide(Sum(1 for each customer where Currency = 'EUR'), Count(CustomerID)) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(T2.Currency = 'EUR', 1, 0)) AS REAL) * 100 / COUNT(T1.CustomerID)"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction date filter",
+                    "alias": [
+                        "date condition",
+                        "specific date filter"
+                    ],
+                    "description": "\"on August 25, 2012\" refers to T1.Date = '2012-08-25'",
+                    "type": "condition",
+                    "sql_substring": "T1.Date = '2012-08-25'"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer transaction join",
+                    "alias": [
+                        "transactions and customers join",
+                        "link transactions to customers"
+                    ],
+                    "description": "Should inner join transactions_1k and customers ON CustomerID to obtain customer details for each transaction",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(SUBSTRING(Date, 1, 4) = '2012', Consumption, 0)) - SUM(IIF(SUBSTRING(Date, 1, 4) = '2013', Consumption, 0)) AS REAL) / SUM(IIF(SUBSTRING(Date, 1, 4) = '2012', Consumption, 0)) FROM yearmonth WHERE CustomerID = (SELECT T1.CustomerID FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-25' AND T1.Price = 634.8);",
+            "filename": "query_1526.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the relative change in consumption from 2012 to 2013 for the customer who made a transaction on August 25, 2012, with a price of 634.8.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "consumption change rate",
+                    "alias": [
+                        "relative consumption change",
+                        "yearly consumption difference ratio"
+                    ],
+                    "description": "consumption change rate = Divide(SUM(Consumption in 2012) - SUM(Consumption in 2013), SUM(Consumption in 2012))",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(SUBSTRING(Date, 1, 4) = '2012', Consumption, 0)) - SUM(IIF(SUBSTRING(Date, 1, 4) = '2013', Consumption, 0)) AS REAL) / SUM(IIF(SUBSTRING(Date, 1, 4) = '2012', Consumption, 0))"
+                },
+                {
+                    "idx": 1,
+                    "name": "target customer filter",
+                    "alias": [
+                        "specific transaction customer",
+                        "customer by transaction details"
+                    ],
+                    "description": "\"target customer\" refers to the CustomerID from transactions_1k joined with gasstations where Date = '2012-08-25' and Price = 634.8",
+                    "type": "condition",
+                    "sql_substring": "CustomerID = (SELECT T1.CustomerID FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.Date = '2012-08-25' AND T1.Price = 634.8)"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT GasStationID FROM transactions_1k GROUP BY GasStationID ORDER BY SUM(Price) DESC LIMIT 1;",
+            "filename": "query_1527.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the gas station ID that has the highest total transaction price.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total price",
+                    "alias": [
+                        "sum of prices",
+                        "transaction revenue"
+                    ],
+                    "description": "total price = SUM(Price).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(Price)"
+                },
+                {
+                    "idx": 1,
+                    "name": "gas station grouping",
+                    "alias": [
+                        "group by gas station",
+                        "per gas station"
+                    ],
+                    "description": "Should consider GasStationID when aggregating total price.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY GasStationID"
+                },
+                {
+                    "idx": 2,
+                    "name": "descending order",
+                    "alias": [
+                        "order by descending",
+                        "highest first"
+                    ],
+                    "description": "Consider records in descending order of total price.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY SUM(Price) DESC"
+                },
+                {
+                    "idx": 3,
+                    "name": "limit to one",
+                    "alias": [
+                        "top result",
+                        "only one record"
+                    ],
+                    "description": "Consider only 1 distinct record.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT CAST(SUM(IIF(Country = 'SVK' AND Segment = 'Premium', 1, 0)) AS REAL) * 100 / SUM(IIF(Country = 'SVK', 1, 0)) FROM gasstations;",
+            "filename": "query_1528.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the percentage of premium segment gas stations among all gas stations in Slovakia (SVK).",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "premium segment percentage",
+                    "alias": [
+                        "percentage of premium gas stations",
+                        "SVK premium station share"
+                    ],
+                    "description": "premium segment percentage = Divide(Sum(1 where Country = 'SVK' AND Segment = 'Premium'), Sum(1 where Country = 'SVK')) * 100",
+                    "type": "calculation",
+                    "sql_substring": "CAST(SUM(IIF(Country = 'SVK' AND Segment = 'Premium', 1, 0)) AS REAL) * 100 / SUM(IIF(Country = 'SVK', 1, 0))"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT SUM(T1.Price), SUM(IIF(T3.Date = '201201', T1.Price, 0)) FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN yearmonth AS T3 ON T1.CustomerID = T3.CustomerID WHERE T1.CustomerID = '38508';",
+            "filename": "query_1529.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Calculate the total transaction price and the portion of transaction price in January 2012 for customer 38508 by linking transaction data with gas station and monthly consumption records.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "total transaction price",
+                    "alias": [
+                        "sum of prices",
+                        "total price",
+                        "transaction sum"
+                    ],
+                    "description": "total transaction price = Sum(Price from transactions_1k)",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T1.Price)"
+                },
+                {
+                    "idx": 1,
+                    "name": "transaction price in January 2012",
+                    "alias": [
+                        "Jan 2012 price",
+                        "201201 transaction amount",
+                        "price during 201201"
+                    ],
+                    "description": "transaction price in January 2012 = Sum(IIF(Date from yearmonth equals '201201', Price, 0))",
+                    "type": "calculation",
+                    "sql_substring": "SUM(IIF(T3.Date = '201201', T1.Price, 0))"
+                },
+                {
+                    "idx": 2,
+                    "name": "customer filter",
+                    "alias": [
+                        "specific customer",
+                        "CustomerID 38508"
+                    ],
+                    "description": "\"customer 38508\" refers to T1.CustomerID = '38508'",
+                    "type": "condition",
+                    "sql_substring": "T1.CustomerID = '38508'"
+                },
+                {
+                    "idx": 3,
+                    "name": "join transaction with gas station and monthly data",
+                    "alias": [
+                        "link transaction tables",
+                        "relate customer and station info"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID, and inner join transactions_1k and yearmonth ON CustomerID to connect transaction details with gas station and monthly consumption information.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID INNER JOIN yearmonth AS T3 ON T1.CustomerID = T3.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Description FROM transactions_1k AS T1 INNER JOIN products AS T2 ON T1.ProductID = T2.ProductID ORDER BY T1.Amount DESC LIMIT 5;",
+            "filename": "query_1530.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "List the descriptions of products from the top 5 transactions with the highest amount purchased.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "product description",
+                    "alias": [
+                        "product info",
+                        "item description"
+                    ],
+                    "description": "Should inner join transactions_1k and products ON ProductID to obtain product descriptions.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN products AS T2 ON T1.ProductID = T2.ProductID"
+                },
+                {
+                    "idx": 1,
+                    "name": "sort by amount",
+                    "alias": [
+                        "order by quantity",
+                        "descending amount"
+                    ],
+                    "description": "Consider transactions in descending order of Amount when ranking purchases.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY T1.Amount DESC"
+                },
+                {
+                    "idx": 2,
+                    "name": "limit results",
+                    "alias": [
+                        "top 5",
+                        "restrict output"
+                    ],
+                    "description": "Consider only 5 distinct records.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 5"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.CustomerID, SUM(T2.Price / T2.Amount), T1.Currency FROM customers AS T1 INNER JOIN transactions_1k AS T2 ON T1.CustomerID = T2.CustomerID WHERE T2.CustomerID = (SELECT CustomerID FROM yearmonth ORDER BY Consumption DESC LIMIT 1) GROUP BY T2.CustomerID, T1.Currency;",
+            "filename": "query_1531.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the customer who had the highest consumption in a given month and calculate their average price per item across all transactions, grouped by customer and currency.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "average price per item",
+                    "alias": [
+                        "unit price",
+                        "price per product"
+                    ],
+                    "description": "average price per item = Divide(SUM(Price / Amount), number of transactions).",
+                    "type": "calculation",
+                    "sql_substring": "SUM(T2.Price / T2.Amount)"
+                },
+                {
+                    "idx": 1,
+                    "name": "highest consumption customer",
+                    "alias": [
+                        "top consuming customer",
+                        "customer with maximum consumption"
+                    ],
+                    "description": "\"highest consumption customer\" refers to the CustomerID from yearmonth table ordered by Consumption in descending order, limited to 1.",
+                    "type": "condition",
+                    "sql_substring": "T2.CustomerID = (SELECT CustomerID FROM yearmonth ORDER BY Consumption DESC LIMIT 1)"
+                },
+                {
+                    "idx": 2,
+                    "name": "group by customer and currency",
+                    "alias": [
+                        "customer currency grouping",
+                        "granularity by customer currency"
+                    ],
+                    "description": "Should consider both CustomerID and Currency when aggregating attributes like average price per item.",
+                    "type": "dimension",
+                    "sql_substring": "GROUP BY T2.CustomerID, T1.Currency"
+                },
+                {
+                    "idx": 3,
+                    "name": "join customers and transactions",
+                    "alias": [
+                        "customer transaction link",
+                        "link customers to transactions"
+                    ],
+                    "description": "Should inner join customers and transactions_1k ON CustomerID to obtain customer-level transaction details including currency.",
+                    "type": "relation",
+                    "sql_substring": "FROM customers AS T1 INNER JOIN transactions_1k AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Country FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T1.ProductID = 2 ORDER BY T1.Price DESC LIMIT 1;",
+            "filename": "query_1532.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Find the country of the gas station where the product with ID 2 was sold at the highest price.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "product filter",
+                    "alias": [
+                        "product condition",
+                        "selected product"
+                    ],
+                    "description": "\"T1.ProductID = 2\" refers to filtering transactions where the ProductID is 2.",
+                    "type": "condition",
+                    "sql_substring": "T1.ProductID = 2"
+                },
+                {
+                    "idx": 1,
+                    "name": "gas station transaction join",
+                    "alias": [
+                        "transaction station link",
+                        "join transaction and station"
+                    ],
+                    "description": "Should inner join transactions_1k and gasstations ON GasStationID to obtain gas station details such as Country for each transaction.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID"
+                },
+                {
+                    "idx": 2,
+                    "name": "price order",
+                    "alias": [
+                        "descending price",
+                        "sort by price high to low"
+                    ],
+                    "description": "Consider records ordered by Price in descending order to prioritize the most expensive transactions.",
+                    "type": "output",
+                    "sql_substring": "ORDER BY T1.Price DESC"
+                },
+                {
+                    "idx": 3,
+                    "name": "top record",
+                    "alias": [
+                        "limit to one",
+                        "single result"
+                    ],
+                    "description": "Consider only 1 record, specifically the topmost after sorting by Price in descending order.",
+                    "type": "output",
+                    "sql_substring": "LIMIT 1"
+                }
+            ]
+        },
+        {
+            "sql": "SELECT T2.Consumption FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Price / T1.Amount > 29.00 AND T1.ProductID = 5 AND T2.Date = '201208';",
+            "filename": "query_1533.sql",
+            "db_id": "debit_card_specializing",
+            "nl_description": "Retrieve the consumption values for customers in August 2012 where the unit price of product ID 5 exceeds 29.00.",
+            "concepts": [
+                {
+                    "idx": 0,
+                    "name": "unit price",
+                    "alias": [
+                        "price per unit",
+                        "item cost"
+                    ],
+                    "description": "\"T1.Price / T1.Amount > 29.00\" refers to the unit price being greater than 29.00, calculated by dividing the total price by the amount purchased.",
+                    "type": "condition",
+                    "sql_substring": "T1.Price / T1.Amount > 29.00"
+                },
+                {
+                    "idx": 1,
+                    "name": "product ID",
+                    "alias": [
+                        "product identifier",
+                        "item ID"
+                    ],
+                    "description": "\"T1.ProductID = 5\" refers to filtering transactions involving only the product with ID 5.",
+                    "type": "condition",
+                    "sql_substring": "T1.ProductID = 5"
+                },
+                {
+                    "idx": 2,
+                    "name": "date",
+                    "alias": [
+                        "month",
+                        "year and month"
+                    ],
+                    "description": "\"T2.Date = '201208'\" refers to filtering records for the month of August 2012.",
+                    "type": "condition",
+                    "sql_substring": "T2.Date = '201208'"
+                },
+                {
+                    "idx": 3,
+                    "name": "customer consumption",
+                    "alias": [
+                        "monthly consumption",
+                        "customer usage"
+                    ],
+                    "description": "Should inner join transactions_1k and yearmonth ON CustomerID to link transaction data with monthly consumption records for each customer.",
+                    "type": "relation",
+                    "sql_substring": "FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID"
+                }
+            ]
+        }
+    ]
+}
